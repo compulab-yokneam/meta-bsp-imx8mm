@@ -4,6 +4,7 @@ Date: Tue, 30 Jul 2024 22:46:41 +0300
 Subject: [PATCH 1/1] optee: Set the machine correct UART
 
 Signed-off-by: Kirill Kapranov <kirill.kapranov@compulab.co.il>
+Upstream-Status: Inappropriate [board-specific]
 ---
  core/arch/arm/plat-imx/conf.mk | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)

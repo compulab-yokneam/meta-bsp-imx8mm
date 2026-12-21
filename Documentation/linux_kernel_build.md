@@ -1,4 +1,37 @@
-# Building Linux Kernel for CompuLab's i.MX8M Mini products
+# Building the UCM-iMX8M-Mini kernel on Wrynose
+
+From the Wrynose top-level directory:
+
+```sh
+source compulab-setup-env build-ucm-imx8m-mini
+bitbake linux-compulab
+```
+
+The `ucm-imx8m-mini` machine selects `linux-compulab` 6.18.37. This recipe
+pins NXP's `lf-6.18.y` commit `6e694eda40aabd6671fca82b5416dbd76beeebb9`
+and applies the UCM-iMX8M-Mini device trees and CompuLab ARM64 defconfig from
+CompuLab's `linux-compulab_v6.18.20` branch. The board patch adapts the camera
+and GPU device tree nodes to NXP's 6.18.37 bindings.
+
+The three device trees deployed for this machine are
+`ucm-imx8m-mini.dtb`, `ucm-imx8m-mini-rev1.4.dtb`, and
+`ucm-imx8m-mini-thermal.dtb`. The thermal variant is intended for lab use.
+
+To build a complete image:
+
+```sh
+bitbake imx-image-full
+```
+
+Chromium is optional and defaults to off in the setup template. This build
+configuration omits it.
+
+A successful build verifies that the recipe, kernel configuration and device
+trees compile. Booting each hardware revision is still needed to validate the
+board peripherals.
+
+## Legacy CompuLab kernel instructions for other i.MX8M Mini products
+
 
 
 Supported CompuLab machines:

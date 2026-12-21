@@ -1,4 +1,4 @@
-FLASH_NAME = "${BOOT_NAME}${BOOT_VARIANT}-${MACHINE}-${UBOOT_CONFIG}"
+FLASH_NAME = "imx-boot${BOOT_VARIANT}-${MACHINE}-${UBOOT_CONFIG}"
 
 do_compile:prepend () {
     make_file=${S}/iMX8M/soc.mak
@@ -9,10 +9,19 @@ do_compile:prepend () {
 }
 
 do_deploy:append () {
-    cp ${S}/${FLASH_NAME}*.bin-${target} ${DEPLOYDIR}
+	if [ "${MACHINE}" = "ucm-imx8m-mini" ]; then
+		cp ${S}/${FLASH_NAME}.bin-${target} ${DEPLOYDIR}
+	else
+		cp ${S}/${FLASH_NAME}*.bin-${target} ${DEPLOYDIR}
+	fi
 }
 
 do_compile:append () {
+	# PR #15 embeds the DDR profiles in SPL for this board.
+	if [ "${MACHINE}" = "ucm-imx8m-mini" ]; then
+		return
+	fi
+
 	local OFF
 	local COMPOUND_TIMING_BLOCK=${TMPDIR}/timings.bin
 	local flash
@@ -22,7 +31,7 @@ do_compile:append () {
 
 	for DRAM_SIZE in 1024 2048 4096; do
 		flash="${S}/${FLASH_NAME}-${DRAM_SIZE}.bin-${target}"
-		cp ${S}/${BOOT_CONFIG_MACHINE}-${target} $flash
+		cp ${S}/${FLASH_NAME}.bin-${target} $flash
 		for f in ${DEPLOY_DIR_IMAGE}/lpddr4_timing_*.bin; do
 			# select timings, relevant to the given size, only
 			test $DRAM_SIZE -eq $(hexdump -n4 -s0x10 --format '4/"%d"' $f) || continue
@@ -35,12 +44,16 @@ do_compile:append () {
 		done
 	done
 	# Compose binary with complete all-in-one timing set on back
-	dd if=${COMPOUND_TIMING_BLOCK} of=${S}/${BOOT_CONFIG_MACHINE}-${target} bs=512 seek=${LPDDR4_TIMINGS_BIN_SECTOR}
+	dd if=${COMPOUND_TIMING_BLOCK} of=${S}/${FLASH_NAME}.bin-${target} bs=512 seek=${LPDDR4_TIMINGS_BIN_SECTOR}
 }
 
 do_install:append () {
 	install -m 0755 -d ${D}/boot/
 	for target in ${IMXBOOT_TARGETS}; do
-		install -m 0644 ${S}/${FLASH_NAME}*.bin-${target} ${D}/boot/
+		if [ "${MACHINE}" = "ucm-imx8m-mini" ]; then
+			install -m 0644 ${S}/${FLASH_NAME}.bin-${target} ${D}/boot/
+		else
+			install -m 0644 ${S}/${FLASH_NAME}*.bin-${target} ${D}/boot/
+		fi
 	done
 }

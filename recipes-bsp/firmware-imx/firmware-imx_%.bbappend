@@ -5,7 +5,7 @@ SRC_URI:append = " \
 "
 
 do_install:append () {
-    cp -rfv ${WORKDIR}/lib/firmware/brcm ${D}${base_libdir}/firmware/
+    cp -rfv ${UNPACKDIR}/lib/firmware/brcm ${D}${base_libdir}/firmware/
 }
 
 FILES:${PN}-brcm += "${base_libdir}/firmware/brcm"

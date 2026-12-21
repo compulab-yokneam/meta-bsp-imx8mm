@@ -1,4 +1,4 @@
-#;prompt Add Chromium browser [yes]
+#;prompt Add Chromium browser [no]
 
 # Add Chromium
 IMAGE_INSTALL:append = \
